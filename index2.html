@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تم التهكير</title>
+  <style>
+    :root{
+      --bg:#070707;
+      --red:#ff3b3b;
+      --green:#2dd36f;
+      --white:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#000 0%, #0b0b0b 100%);
+      font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--white);
+      padding:20px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:980px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.6);
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:18px;
+      align-items:center;
+    }
+
+    .photo-box{
+      width:100%;
+      height:420px;
+      border-radius:10px;
+      overflow:hidden;
+      border:4px solid rgba(255,255,255,0.04);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#111;
+      position:relative;
+    }
+    .photo-box img{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+    .photo-box img.active{
+      display:block;
+    }
+
+    .info{
+      padding:6px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    h1{
+      margin:0;
+      font-size:34px;
+      color:var(--red);
+      text-shadow:0 6px 18px rgba(255,59,59,0.12);
+      letter-spacing:1px;
+    }
+
+    .sub{
+      color:rgba(255,255,255,0.85);
+      font-size:16px;
+      margin-top:4px;
+    }
+
+    .loading-area{
+      margin-top:6px;
+    }
+    .loading-label{
+      font-size:14px;
+      margin-bottom:8px;
+      color:#dfeff3;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .progress-wrap{
+      background: rgba(255,255,255,0.06);
+      height:28px;
+      border-radius:8px;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,0.4);
+    }
+
+    .progress-bar{
+      height:100%;
+      width:0%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:black;
+      background: linear-gradient(90deg, #7EE787, #16a34a);
+      transition: width 0.2s linear;
+    }
+
+    .status{
+      margin-top:8px;
+      font-size:13px;
+      color:rgba(255,255,255,0.75);
+    }
+
+    .footer-note{
+      margin-top:12px;
+      font-size:13px;
+      color:rgba(255,255,255,0.55);
+    }
+
+    @media (max-width:880px){
+      .wrap{grid-template-columns:1fr; padding:14px}
+      .photo-box{height:300px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main" aria-live="polite">
+    <div class="photo-box" aria-hidden="false">
+      <img src="photo.jpg" class="slide active" alt="photo">
+      <img src="مصطفى.jpg" class="slide" alt="مصطفى">
+      <img src="مصطفى2.jpg" class="slide" alt="مصطفى2">
+      <img src="مصطفى3.jpg" class="slide" alt="مصطفى3">
+    </div>
+
+    <div class="info">
+      <div>
+        <h1>💀 تم التهكير بنجاح</h1>
+        <div class="sub">الرجاء الانتظار — تنفيذ أوامر النظام...</div>
+      </div>
+
+      <div class="loading-area" aria-hidden="false">
+        <div class="loading-label">جاري سحب البيانات... <span id="percentLabel">0%</span></div>
+        <div class="progress-wrap" aria-hidden="false" aria-label="شريط تقدم">
+          <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+        <div class="status" id="statusText">التحضير للسحب...</div>
+      </div>
+
+      <div class="footer-note">
+        تم الحصول على الصور منذ خمس ثواني
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // سلايد شو للصور
+    const slides = document.querySelectorAll(".slide");
+    let slideIndex = 0;
+    setInterval(()=>{
+      slides[slideIndex].classList.remove("active");
+      slideIndex = (slideIndex + 1) % slides.length;
+      slides[slideIndex].classList.add("active");
+    }, 2000);
+
+    // شريط التقدم
+    const bar = document.getElementById('progressBar');
+    const label = document.getElementById('percentLabel');
+    const status = document.getElementById('statusText');
+    const steps = [
+      {text:'الاتصال بالخادم...', time:800},
+      {text:'التحقق من الأذونات...', time:800},
+      {text:'جلب الحزم الأولية...', time:1000},
+      {text:'سحب ملفات التعريف...', time:800},
+      {text:'تهكير الأجهز القريبة...', time:400},
+      {text:'تجميع البيانات...', time:1100},
+      {text:'تجميع الأرقام...', time:400},
+      {text:'تجميع الصور...', time:100},
+      {text:'إنهاء المعالجة...', time:200},
+    ];
+    let progress = 0;
+    let stepIndex = 0;
+
+    function nextStep(){
+      if(stepIndex >= steps.length){
+        const finishInterval = setInterval(()=>{
+          if(progress >= 100){
+            clearInterval(finishInterval);
+            status.textContent = 'اكتمل ✔️';
+            bar.textContent = 'اكتمل ✔️';
+            return;
+          }
+          progress += 2;
+          updateProgress(progress);
+        }, 80);
+        return;
+      }
+      const step = steps[stepIndex];
+      status.textContent = step.text;
+      const target = Math.min(95, progress + Math.floor((100 - progress) / (steps.length - stepIndex + 1)) + Math.floor(Math.random()*6));
+      const increment = Math.max(1, Math.floor((target - progress) / (step.time/120)));
+      const t = setInterval(()=>{
+        progress = Math.min(target, progress + increment);
+        updateProgress(progress);
+        if(progress >= target){
+          clearInterval(t);
+          stepIndex++;
+          setTimeout(nextStep, 250 + Math.random()*300);
+        }
+      }, 120);
+    }
+
+    function updateProgress(val){
+      bar.style.width = val + '%';
+      bar.textContent = Math.floor(val) + '%';
+      label.textContent = Math.floor(val) + '%';
+    }
+
+    window.addEventListener('load', ()=>{
+      setTimeout(nextStep, 600);
+    });
+  </script>
+</body>
+</html>
